@@ -1,0 +1,124 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BSR সঞ্চয় খাতা</title>
+<meta name="claude:search" content="BSR is a Bengali savings ledger. People record deposits and expenses with a purpose, search them, see totals and a goal, hide amounts from others, and pick a theme colour.">
+<style>
+:root{--c:#0B5D4B;--bg:#F2F5F4;--s:#fff;--t:#14201C;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101514;--s:#1b2321;--t:#eef4f2;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101514;--s:#1b2321;--t:#eef4f2;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--t);font:16px 'Hind Siliguri',system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:14px}section{background:var(--s);border-radius:14px;padding:14px;margin:12px 0}
+h1,h2{margin:0 0 8px}h2{font-size:18px}
+input,select,button{font:inherit;min-height:44px;border-radius:10px;border:1px solid #8a9b95;padding:0 10px;background:var(--s);color:var(--t);box-sizing:border-box;width:100%;margin:4px 0}
+button{background:var(--c);color:#fff;border:0}input[type=checkbox]{width:22px;min-height:22px;vertical-align:middle}
+.w{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid #8886;text-align:left}td button{min-height:32px;width:auto}
+.big{font-size:32px;font-weight:700}#splash{position:fixed;inset:0;background:var(--c);color:#fff;display:grid;place-content:center;justify-items:center;font-size:56px;font-weight:700;z-index:9}
+img{width:96px;height:96px;border-radius:50%;object-fit:cover}progress{width:100%;accent-color:var(--c)}.g td,.g th{border:1px solid #8889;height:34px}.g th{background:var(--c);color:#fff}.g button{margin:0;padding:0 8px}section{box-shadow:0 6px 18px #0002;border-top:5px solid var(--c)}.w{border-radius:12px}.g th{background:linear-gradient(135deg,var(--c),#0008),var(--c)}.g tr:nth-child(odd) td{background:#8881}.g input{min-width:0;width:100%;margin:0;padding:0 2px;border:0;border-radius:0;background:transparent;font-size:16px}.g input[type=date]{width:118px}.g input[type=number]{width:70px}.g input[type=text]{min-width:90px}button{font-weight:700}.g tfoot td{font-size:18px;font-weight:700;text-align:right}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tiles div,.aim{border:1px solid #8885;border-left:4px solid var(--c);border-radius:10px;padding:8px 10px;margin:4px 0}.tiles small,.tiles b{display:block}.tiles b{font-size:20px}section{background:color-mix(in srgb,var(--s) 90%,transparent)}main>h1,#msg{background:var(--s);border-radius:10px;padding:4px 10px}#msg:empty{display:none}.hasbg section,.hasbg main>h1{background:color-mix(in srgb,var(--s) 35%,transparent);text-shadow:0 0 4px var(--s),0 0 4px var(--s)}.hasbg section input,.hasbg section select{background:color-mix(in srgb,var(--s) 55%,transparent)}.hasbg .g th{text-shadow:none}[hidden]{display:none!important}
+</style><style>
+main>h1{background:linear-gradient(135deg,var(--c),#111827);color:#fff!important;border-radius:22px;padding:22px 18px;text-align:center;letter-spacing:1px;box-shadow:0 10px 24px #0004}
+section{border-radius:22px;border:1px solid #8883;border-top:0;box-shadow:0 8px 24px #0000001f}
+section h2{color:var(--c);border-bottom:2px solid #8883;padding-bottom:6px}
+:root[data-theme=dark] section h2{color:var(--t)}
+section:has(#bal){background:linear-gradient(135deg,var(--c),#111827);color:#fff}
+section:has(#bal) #left{color:#fff}
+button{border-radius:999px;box-shadow:0 4px 10px #0003;background:linear-gradient(135deg,var(--c),#0005),var(--c)}
+button:active{transform:scale(.97)}
+input,select{border-radius:14px}
+.g button{box-shadow:none}
+</style>
+</head><body>
+<div id="splash"><img id="sp" alt="" hidden>BSR</div>
+<div id="bgi" style="position:fixed;inset:0;z-index:-1;background:center/cover"></div><div id="gate" hidden style="position:fixed;inset:0;z-index:8;background:var(--bg);display:grid;place-content:center;padding:24px"><section><h2>🔒 বক্স বন্ধ আছে</h2><input id="rn" placeholder="আপনার নাম" aria-label="আপনার নাম"><button id="rq">মোঃ সইব হোসেনের অনুমতি নিন</button><p id="rs" role="status"></p></section></div><main><h1>BSR সঞ্চয় খাতা</h1><button id="cb" aria-expanded="false">BSR Calculator</button><section id="calc" hidden><input id="cd" readonly aria-label="হিসাব" style="font-size:26px;text-align:right"><div id="ck" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"></div></section><div id="msg" role="status">লোড হচ্ছে…</div>
+<section id="reqs" hidden><h2>🔔 অনুরোধ</h2><div id="rl"></div></section><section><div>আমার ব্যালেন্স</div><div class="big" id="bal">৳০</div><div id="sum"></div><div id="stat"></div><div id="all"></div><button id="eye">👁 টাকা ঢাকুন / দেখুন</button><progress id="pg" max="1" value="0" aria-label="লক্ষ্যের অগ্রগতি"></progress><button id="fin" disabled>✓ লক্ষ্য পূরণ হয়েছে</button><div id="done"></div></section>
+<section><h2>🎯 আমার সঞ্চয়ের উদ্দেশ্য</h2><input id="aim" placeholder="যেমন: কক্সবাজার ঘুরতে যাব" aria-label="সঞ্চয়ের উদ্দেশ্য"><input id="goal" type="number" min="1" placeholder="কত টাকা জমাবেন? যেমন: 500" aria-label="লক্ষ্যের টাকা"><button id="aimsave" disabled>উদ্দেশ্য সেভ করুন</button><div id="left" class="aim" role="status"></div><div id="why2" class="tiles"></div><div id="month2"></div></section><section><h2>আমার বক্স</h2><input id="q" placeholder="খুঁজুন: উদ্দেশ্য, বার, তারিখ, টাকা" aria-label="খুঁজুন"><label>মাস বেছে দেখুন<input type="month" id="mon"></label><div class="w" id="mine"></div><button id="grid" disabled>বক্সের লেখা সেভ করুন</button><p role="status"></p></section>
+<section><h2>বন্ধুদের বক্স</h2><div id="others"></div></section><section><h2>নতুন লেনদেন</h2><select id="type" aria-label="ধরন"><option>জমা</option><option>খরচ</option></select><div id="quick" style="display:flex;gap:6px"></div><input id="amt" type="number" min="1" placeholder="টাকার পরিমাণ" aria-label="টাকার পরিমাণ"><input id="date" type="date" aria-label="তারিখ"><select id="how" aria-label="মাধ্যম"><option>নগদ</option><option>বিকাশ</option><option>নগদ (Nagad)</option><option>অন্যান্য</option></select><input id="why" list="ws" placeholder="উদ্দেশ্য" aria-label="উদ্দেশ্য"><datalist id="ws"><option>খাওয়া-দাওয়া<option>কেনাকাটা<option>ঘোরাঘুরি<option>জরুরি প্রয়োজন<option>পড়াশোনা<option>ব্যবসা</datalist><label><input type="checkbox" id="split"> যৌথ খরচ (মোট টাকা লিখুন, দুজনে অর্ধেক)</label><button id="add" disabled>সেভ করুন</button></section>
+<section><h2>সেটিং</h2><button id="dark">ডার্ক / লাইট</button><label>লেখার আকার<select id="size"><option value="1">স্বাভাবিক</option><option value="1.15">বড়</option><option value="0.9">ছোট</option></select></label><input id="mgoal" type="number" placeholder="এই মাসের লক্ষ্য (টাকা)" aria-label="মাসিক লক্ষ্য"><button id="csv">ব্যাকআপ নামান</button><input id="name" placeholder="আপনার নাম" aria-label="আপনার নাম"><label><input type="checkbox" id="hide"> আমার হিসাব অন্যদের থেকে লুকান</label><label>অ্যাপের রং<select id="color"><option value="#0B5D4B">সবুজ</option><option value="#1D4ED8">নীল</option><option value="#6D28D9">বেগুনি</option><option value="#9F1239">লাল</option><option value="#9A3412">কমলা</option><option value="#1F2937">কালো</option></select></label><label>আপনার ছবি<input type="file" id="ph" accept="image/*"></label><label>ব্যাকগ্রাউন্ড ছবি<input type="file" id="bgf" accept="image/*" disabled></label><button id="bgx" disabled>ব্যাকগ্রাউন্ড ছবি সরান</button><p id="bgm" role="status"></p><button id="save" disabled>সেটিং সেভ করুন</button></section></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ===== শুধু এই অংশে নিজের firebaseConfig বসাবেন =====
+const firebaseConfig = { apiKey: "AIzaSyCh-_Rsdn3uHrl4RZqxrmx9e02-QRGYm7A", authDomain: "bsrapp-99c92.firebaseapp.com", projectId: "bsrapp-99c92", storageBucket: "bsrapp-99c92.firebasestorage.app", messagingSenderId: "302824845267", appId: "1:302824845267:web:0bef2faa900efaeda1c926" };
+// ====================================================
+(()=>{const say=t=>document.getElementById('msg').textContent=t;
+let done;const ready=new Promise(r=>done=r);
+try{firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),fs=firebase.firestore();
+auth.onAuthStateChanged(u=>{if(u)done(u);else auth.signInAnonymously().catch(e=>say('Firebase সংযোগ হয়নি: '+e.code))});
+const db={doc:p=>fs.doc(p),collection:p=>({onSnapshot:(f,e)=>{const s=()=>fs.collection(p).onSnapshot(f,x=>{e&&e(x);setTimeout(s,5000)});s()}})};
+const isOwner=async u=>{const r=fs.doc('owner/o');try{await r.set({uid:u.uid})}catch{}return (await r.get()).data().uid===u.uid};
+const dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=filename;a.click()}};
+window.claude={use:async n=>{const u=await ready;return n=='db'?db:n=='user'?{id:async()=>u.uid,isOwner:()=>isOwner(u)}:dl}};
+}catch(e){setTimeout(()=>say('firebaseConfig বসানো বাকি বা ইন্টারনেট নেই'))}})();
+</script>
+<script>
+const $=i=>document.getElementById(i),tk=n=>'৳'+n.toLocaleString('bn-BD');
+let me={name:'',goal:0,hide:false,color:'#0B5D4B',photo:'',list:[]},db,uid,q=Promise.resolve();
+const empty=()=>{const p=document.createElement('p');p.textContent='বন্ধু অ্যাপটি খুলে সেটিং সেভ করলে তার বক্স এখানে আসবে।';const w=document.createElement('div');w.className='w';w.append(table([]));$('others').replaceChildren(p,w)};
+const left=(g,h)=>!g?'টাকার লক্ষ্য লিখে সেভ করুন':h>=g?`🎉 সাকসেসফুল! ${tk(g)} পূরণ হয়েছে। ধন্যবাদ!`:`লক্ষ্য ${tk(g)} · জমেছে ${tk(h)} · আর মাত্র ${tk(g-h)}`;
+async function gate(user){const main=document.querySelector('main'),lock=v=>{$('gate').hidden=!v;main.inert=v};
+if(await user.isOwner()){let rq=[],ok=new Set();const show=()=>{$('reqs').hidden=false;$('rl').replaceChildren(...rq.map(d=>{const x=document.createElement('div'),b=document.createElement('button'),on=ok.has(d.id);x.className='aim';x.textContent=(d.data().name||'নাম নেই')+(on?' · খোলা আছে':' আপনার অনুমতি চাইছে');b.textContent=on?'🔒 বন্ধ করুন':'✓ Accept';b.onclick=()=>{const r=db.doc('ok/'+d.id);(on?r.delete():r.set({v:1})).catch(()=>$('msg').textContent='সেভ হয়নি')};x.append(b);return x}));if(!rq.length)$('rl').textContent='এখনো কোনো অনুরোধ আসেনি।'};
+db.collection('req').onSnapshot(n=>{rq=n.docs;show()});db.collection('ok').onSnapshot(n=>{ok=new Set(n.docs.map(d=>d.id));show()});return}
+lock(true);let locked=true;
+$('rq').onclick=()=>{const name=$('rn').value.trim();if(!name){$('rs').textContent='আগে নাম লিখুন';return}db.doc('req/'+uid).set({name}).then(()=>$('rs').textContent='⏳ অনুরোধ পাঠানো হয়েছে, অনুমতির অপেক্ষা করুন',()=>$('rs').textContent='পাঠানো যায়নি। মালিকের কাছে লেখার অনুমতি চান।')};
+const enter=()=>{if(!locked)return;locked=false;lock(false);$('msg').textContent='🎉 আপনার বক্স খুলে গেছে!';if(!me.name){me.name=$('rn').value.trim();$('name').value=me.name}save()};
+db.doc('ok/'+uid).onSnapshot(s=>{if(s.exists)enter();else{locked=true;lock(true)}},()=>$('rs').textContent='অনুমতি যাচাই করা যায়নি। পেজটি আবার খুলুন।')}
+const total=(l,t)=>l.filter(e=>e.type==t).reduce((a,e)=>a+e.amt,0);
+const day=d=>new Date(d+'T12:00').toLocaleDateString('bn-BD',{weekday:'long',day:'numeric',month:'short',year:'numeric'});
+let editing=null,others=()=>{},drafts=[],ready=false;
+function table(list,del,f=''){const t=document.createElement('table');t.className='g';const foot=()=>{const c=t.createTFoot().insertRow().insertCell();c.colSpan=3;c.textContent='মোট জমানো: '+tk(total(list,'জমা')-total(list,'খরচ'));return t};const row=(c,tag='td')=>{const r=t.insertRow();c.forEach(x=>{const d=document.createElement(tag);d.append(x);r.append(d)})};
+row(['তারিখ','বার','টাকা'],'th');let n=0;
+[...list].sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>{if($('mon').value&&!e.date.startsWith($('mon').value))return;const x=new Date(e.date+'T12:00'),a=[x.toLocaleDateString('bn-BD',{day:'numeric',month:'short'}),x.toLocaleDateString('bn-BD',{weekday:'long'}),(e.type=='জমা'?'':'−')+tk(e.amt),''];a.pop();if(!(a.join(' ')+day(e.date)+e.amt+e.why+e.how).includes(f))return;
+if(del){const w=document.createElement('span'),k=document.createElement('button');k.textContent='✕';k.setAttribute('aria-label','মুছুন');let armed;k.onclick=()=>{if(!armed){armed=1;k.textContent='মুছব?';return}me.list=me.list.filter(y=>y.id!==e.id);save()};const ed=document.createElement('button');ed.textContent='✎';ed.setAttribute('aria-label','সংশোধন');ed.onclick=()=>{editing=e.id;$('type').value=e.type;$('amt').value=e.amt;$('date').value=e.date;$('how').value=e.how;$('why').value=e.why;$('split').checked=false;$('add').textContent='সংশোধন সেভ করুন';$('add').scrollIntoView({block:'center'})};w.append(a[2]+' ',ed,' ',k);a[2]=w}row(a);n++});
+if(!del){for(;n<5;n++)row(['\u00a0','','']);return foot()}
+for(let i=0;i<Math.max(2,5-n);i++){const v=drafts[i]||(drafts[i]={}),mk=(k,type,label,ph)=>{const x=document.createElement('input');x.type=type;x.value=v[k]||'';x.placeholder=ph;x.setAttribute('aria-label',label);x.oninput=()=>v[k]=x.value;return x};
+const w=document.createElement('span'),dt=mk('date','date','তারিখ',''),wd=()=>w.textContent=v.date?new Date(v.date+'T12:00').toLocaleDateString('bn-BD',{weekday:'long'}):'—';dt.onchange=()=>{v.date=dt.value;wd()};wd();
+row([dt,w,mk('amt','number','টাকা','৳')])}return foot()}
+function draw(){const d=total(me.list,'জমা'),s=total(me.list,'খরচ');document.documentElement.style.setProperty('--c',me.color);
+$('bal').textContent=tk(d-s);$('sum').textContent=`মোট জমা ${tk(d)} · খরচ ${tk(s)}`+(me.goal?` · লক্ষ্য ${tk(me.goal)}`:'');
+$('pg').value=me.goal?Math.max(0,Math.min(1,(d-s)/me.goal)):0;$('mine').replaceChildren(table(me.list,true,$('q').value.trim()));
+const m=$('mon').value||new Date().toLocaleDateString('en-CA').slice(0,7),ml=me.list.filter(e=>e.date.startsWith(m)),net=total(ml,'জমা')-total(ml,'খরচ');
+$('month2').textContent=me.mgoal?`মাসিক লক্ষ্য ${tk(me.mgoal)} · বাকি ${tk(Math.max(0,me.mgoal-net))}`:'';
+const g={};me.list.forEach(e=>g[e.why]=(g[e.why]||0)+(e.type=='জমা'?e.amt:-e.amt));
+$('why2').replaceChildren(...Object.entries(g).map(([k,v])=>{const d=document.createElement('div');const s=document.createElement('small'),n=document.createElement('b');s.textContent=k;n.textContent=tk(v);d.append(s,n);return d}));
+$('done').replaceChildren(...(me.done||[]).map((r,i)=>{const d=document.createElement('div');d.textContent=`✅ লক্ষ্য ${(i+1).toLocaleString('bn-BD')}: ${tk(r.sum)} · ${day(r.date)}`;return d}));
+const last=me.list.filter(e=>e.type=='জমা').map(e=>e.date).sort().pop();$('stat').textContent=last?'শেষ জমা: '+day(last):'';
+$('left').textContent=left(me.goal,d-s);
+if(me.theme)document.documentElement.dataset.theme=me.theme;document.querySelector('main').style.zoom=me.size||1;others();
+if(me.photo){$('sp').src=me.photo;$('sp').hidden=false}}
+function fill(){$('name').value=me.name;$('goal').value=me.goal||'';$('hide').checked=me.hide;$('color').value=me.color;$('size').value=me.size||1;$('mgoal').value=me.mgoal||'';$('aim').value=me.aim||''}
+function save(){draw();const c=JSON.parse(JSON.stringify(me));q=q.then(async()=>{
+const pub={name:c.name||'নাম নেই',hide:c.hide,photo:c.hide?'':c.photo,list:c.hide?[]:c.list,aim:c.hide?'':c.aim||'',goal:c.hide?0:c.goal||0,done:c.hide?0:(c.done||[]).length};
+await db.doc('boxes/'+uid).set(pub);await db.doc('data/users/'+uid+'/box').set(c);$('msg').textContent='সেভ হয়েছে';$('grid').nextElementSibling.textContent='সেভ হয়েছে'}).catch(()=>$('grid').nextElementSibling.textContent=$('msg').textContent='সেভ হয়নি। ইন্টারনেট বা অনুমতি দেখে আবার চেষ্টা করুন।')}
+$('add').onclick=()=>{const amt=+$('amt').value;if(!(amt>0)||!$('date').value){$('msg').textContent='টাকা আর তারিখ দিন';return}
+const sp=$('split').checked,e={id:editing||Date.now(),type:sp?'খরচ':$('type').value,amt:sp?amt/2:amt,date:$('date').value,how:$('how').value,why:$('why').value.trim()||'সঞ্চয়'};
+const old=me.list.find(x=>x.id===e.id);if(sp){e.split=true;e.why+=' (যৌথ)'}else if(old){e.split=old.split;e.from=old.from}
+if(old)me.list[me.list.indexOf(old)]=JSON.parse(JSON.stringify(e));else me.list.push(e);
+editing=null;$('add').textContent='সেভ করুন';$('split').checked=false;$('amt').value='';save()};
+$('save').onclick=()=>{me.name=$('name').value.trim();me.goal=+$('goal').value||0;me.hide=$('hide').checked;me.color=$('color').value;me.size=+$('size').value;me.mgoal=+$('mgoal').value||0;save()};
+$('q').oninput=draw;
+$('eye').onclick=()=>['bal','sum','all'].forEach(i=>{const x=$(i).style;x.filter=x.filter?'':'blur(8px)'});
+[10,20,50,100,500].forEach(v=>{const b=document.createElement('button');b.textContent='৳'+v;b.onclick=()=>$('amt').value=v;$('quick').append(b)});
+const calc=s=>{const t=s.match(/\d+\.?\d*|\.\d+|[-+*\/]/g)||[];let i=0;const num=()=>t[i]=='-'?(i++,-num()):Number(t[i++]),term=()=>{let v=num();while(t[i]=='*'||t[i]=='/')v=t[i++]=='*'?v*num():v/num();return v};let v=term();while(t[i]=='+'||t[i]=='-')v=t[i++]=='+'?v+term():v-term();return i==t.length&&isFinite(v)?String(Math.round(v*100)/100):'ভুল'};
+['C','⌫','/','*','7','8','9','-','4','5','6','+','1','2','3','=','0','00','.'].forEach(k=>{const b=document.createElement('button');b.textContent={'/':'÷','*':'×','-':'−'}[k]||k;b.onclick=()=>{const d=$('cd');if(d.value=='ভুল')d.value='';if(k=='C')d.value='';else if(k=='⌫')d.value=d.value.slice(0,-1);else if(k=='='){if(d.value)d.value=calc(d.value)}else d.value+=k};$('ck').append(b)});
+$('cb').onclick=()=>{$('calc').hidden=!$('calc').hidden;$('cb').setAttribute('aria-expanded',!$('calc').hidden)};
+const showBg=u=>{document.body.classList.toggle('hasbg',!!u);$('bgi').style.backgroundImage=u?`url("${u}")`:''};
+const setBg=u=>db.doc('data/users/'+uid+'/bg').set({img:u}).then(()=>{showBg(u);$('bgm').textContent=u?'ব্যাকগ্রাউন্ড সেভ হয়েছে':'ছবি সরানো হয়েছে'},()=>$('bgm').textContent='সেভ হয়নি, অন্য ছবি দিয়ে চেষ্টা করুন');
+$('bgx').onclick=()=>setBg('');
+$('bgf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const im=await createImageBitmap(f),k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);setBg(c.toDataURL('image/jpeg',.6))}catch{$('bgm').textContent='এই ছবিটা খোলা গেল না'}};$('aimsave').onclick=()=>{me.aim=$('aim').value.trim();me.goal=+$('goal').value||0;save()};
+let sure;$('fin').onclick=()=>{const b=$('fin');if(!me.list.length){$('msg').textContent='আগে কিছু জমা লিখুন';return}if(!sure){sure=1;b.textContent='নিশ্চিত? আবার চাপুন (নতুন করে শুরু হবে)';setTimeout(()=>{sure=0;b.textContent='✓ লক্ষ্য পূরণ হয়েছে'},5000);return}
+sure=0;b.textContent='✓ লক্ষ্য পূরণ হয়েছে';(me.done||(me.done=[])).push({date:new Date().toLocaleDateString('en-CA'),goal:me.goal,sum:total(me.list,'জমা')-total(me.list,'খরচ'),list:me.list});me.list=[];me.goal=0;editing=null;$('goal').value='';save()};$('mon').onchange=draw;
+$('dark').onclick=()=>{const r=document.documentElement,now=r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');me.theme=now=='dark'?'light':'dark';if(ready)save();else draw()};
+$('csv').onclick=async()=>{const dl=await window.claude?.use('downloads');if(!dl){$('msg').textContent='এখানে ফাইল নামানো যাচ্ছে না';return}
+const c=v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';
+const rows=[['তারিখ','ধরন','টাকা','মাধ্যম','উদ্দেশ্য'],...[...(me.done||[]).flatMap(r=>r.list),...me.list].map(e=>[e.date,e.type,e.amt,e.how,e.why])];
+dl.save({filename:'bsr-backup.csv',data:'\ufeff'+rows.map(r=>r.map(c).join(',')).join('\n')}).catch(()=>$('msg').textContent='ফাইল নামানো হয়নি')};
+$('grid').onclick=()=>{let n=0;drafts.forEach((v,i)=>{const a=+v.amt;if(!a)return;me.list.push({id:Date.now()+i,type:a<0?'খরচ':'জমা',amt:Math.abs(a),date:v.date||new Date().toLocaleDateString('en-CA'),how:'নগদ',why:(v.why||'').trim()||'সঞ্চয়'});drafts[i]={};n++});if(n)save();else $('msg').textContent='কোনো সারিতে টাকার পরিমাণ লিখুন';$('grid').nextElementSibling.textContent=n?'সেভ করা হচ্ছে…':'টাকার পরিমাণ লিখুন'};
+$('ph').onchange=async e=>{const f=e.target.files[0];if(!f)return;const im=await createImageBitmap(f),c=document.createElement('canvas');c.width=c.height=160;const m=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,160,160);me.photo=c.toDataURL('image/jpeg',.7);draw();$('msg').textContent='ছবি রাখতে “সেটিং সেভ করুন” চাপুন'};
+$('date').value=new Date().toLocaleDateString('en-CA');draw();empty();setTimeout(()=>$('splash').hidden=true,2000);
+(async()=>{try{db=await window.claude.use('db');const u=await window.claude.use('user');uid=await u.id();
+const s=await db.doc('data/users/'+uid+'/box').get();if(!s.exists&&s.metadata&&s.metadata.fromCache)throw 0;
+if(s.exists)me=JSON.parse(JSON.stringify(s.data()));fill();draw();$('splash').hidden=!me.photo||$('splash').hidden;
+ready=true;gate(u);$('bgf').disabled=$('bgx').disabled=false;db.doc('data/users/'+uid+'/bg').get().then(x=>{if(x.exists)showBg(x.data().img)}).catch(()=>{});$('aimsave').disabled=false;$('fin').disabled=$('add').disabled=$('save').disabled=$('grid').disabled=false;$('msg').textContent='';
+empty();db.collection('boxes').onSnapshot(n=>{(others=()=>{$('all').textContent='সবার মোট (গোপন হিসাব বাদে): '+tk(n.docs.filter(d=>d.id!==uid).reduce((a,d)=>a+total(d.data().list||[],'জমা')-total(d.data().list||[],'খরচ'),total(me.list,'জমা')-total(me.list,'খরচ')));const o=n.docs.filter(d=>d.id!==uid).map(d=>{const b=d.data(),w=document.createElement('div'),h=document.createElement('h2');h.textContent=b.name;w.append(h);
+if(b.hide)w.append('হিসাব গোপন রাখা আছে 🔒');else{const l=b.list||[],p=document.createElement('p'),x=document.createElement('div');p.textContent='ব্যালেন্স '+tk(total(l,'জমা')-total(l,'খরচ'))+' · পূরণ হওয়া লক্ষ্য '+(b.done||0).toLocaleString('bn-BD');x.className='w';x.append(table(l));if(b.aim){const u=document.createElement('div');u.className='aim';u.textContent='🎯 উদ্দেশ্য: '+b.aim;w.append(u)}if(b.goal){const u=document.createElement('div');u.className='aim';u.textContent=left(b.goal,total(l,'জমা')-total(l,'খরচ'));w.append(u)}w.append(p,x);l.filter(e=>e.split&&!e.from&&![...me.list,...(me.done||[]).flatMap(r=>r.list)].some(y=>y.from===d.id+e.id)).forEach(e=>{const k=document.createElement('button');k.textContent='যৌথ খরচ '+e.why+': আমার ভাগ '+tk(e.amt)+' যোগ করুন';k.onclick=()=>{me.list.push({id:Date.now(),type:'খরচ',amt:e.amt,date:e.date,how:e.how,why:e.why,from:d.id+e.id});save()};w.append(k)})}return w});
+if(o.length)$('others').replaceChildren(...o);else empty()})()},()=>$('others').textContent='অন্যদের হিসাব আনা যায়নি।')}
+catch(e){$('msg').textContent='ডেটা লোড হয়নি। সাইন ইন আছে কিনা দেখে পেজটি আবার খুলুন।'}})();
+</script></body></html>
