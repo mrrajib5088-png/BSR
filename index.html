@@ -91,7 +91,7 @@ if(me.photo){$('sp').src=me.photo;$('sp').hidden=false}}
 function fill(){$('name').value=me.name;$('goal').value=me.goal||'';$('hide').checked=me.hide;$('color').value=me.color;$('size').value=me.size||1;$('mgoal').value=me.mgoal||'';$('aim').value=me.aim||''}
 function save(){draw();const c=JSON.parse(JSON.stringify(me));q=q.then(async()=>{
 const pub={name:c.name||'নাম নেই',hide:c.hide,photo:c.hide?'':c.photo,list:c.hide?[]:c.list,aim:c.hide?'':c.aim||'',goal:c.hide?0:c.goal||0,done:c.hide?0:(c.done||[]).length};
-await db.doc('boxes/'+uid).set(pub);await db.doc('data/users/'+uid+'/box').set(c);$('msg').textContent='সেভ হয়েছে';$('grid').nextElementSibling.textContent='সেভ হয়েছে'}).catch(()=>$('grid').nextElementSibling.textContent=$('msg').textContent='সেভ হয়নি। ইন্টারনেট বা অনুমতি দেখে আবার চেষ্টা করুন।')}
+await db.doc('data/users/'+uid+'/box').set(c);await db.doc('boxes/'+uid).set(pub);$('msg').textContent='সেভ হয়েছে';$('grid').nextElementSibling.textContent='সেভ হয়েছে'}).catch(x=>$('grid').nextElementSibling.textContent=$('msg').textContent='সেভ হয়নি ('+(x.code||x.message)+')')}
 $('add').onclick=()=>{const amt=+$('amt').value;if(!(amt>0)||!$('date').value){$('msg').textContent='টাকা আর তারিখ দিন';return}
 const sp=$('split').checked,e={id:editing||Date.now(),type:sp?'খরচ':$('type').value,amt:sp?amt/2:amt,date:$('date').value,how:$('how').value,why:$('why').value.trim()||'সঞ্চয়'};
 const old=me.list.find(x=>x.id===e.id);if(sp){e.split=true;e.why+=' (যৌথ)'}else if(old){e.split=old.split;e.from=old.from}
@@ -109,4 +109,4 @@ const setBg=u=>db.doc('data/users/'+uid+'/bg').set({img:u}).then(()=>{showBg(u);
 $('bgx').onclick=()=>setBg('');
 $('bgf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const im=await createImageBitmap(f),k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);setBg(c.toDataURL('image/jpeg',.6))}catch{$('bgm').textContent='এই ছবিটা খোলা গেল না'}};$('aimsave').onclick=()=>{me.aim=$('aim').value.trim();me.goal=+$('goal').value||0;save()};
 let sure;$('fin').onclick=()=>{const b=$('fin');if(!me.list.length){$('msg').textContent='আগে কিছু জমা লিখুন';return}if(!sure){sure=1;b.textContent='নিশ্চিত? আবার চাপুন (নতুন করে শুরু হবে)';setTimeout(()=>{sure=0;b.textContent='✓ লক্ষ্য পূরণ হয়েছে'},5000);return}
-sure=0;b.textContent='✓ লক্ষ্য পূরণ হয়েছে';(me.done||(me.done=[])).push({date:new Date().toLocaleDateString('en-CA'),goal:me.goal,sum:total(me.list,'জমা')-total(me.list,'খরচ'),list:me.list});me.list=[];me.goal=0;editing=n
+sure=0;b.textContent='✓ লক্ষ্য পূরণ হয়েছে';(me.done||(me.done=[])).push({date:new Date().toLocaleDateString('en-CA'),goal:me.goal,sum:total(me.list,'জমা')-total(me.list,'খরচ'),list:me.list});me.list=[];me.goal=0;editing=null;$('goal').value
